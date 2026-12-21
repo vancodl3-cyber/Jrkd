@@ -1402,6 +1402,8 @@ html body .adov .adscene.hair .adcnt{bottom:auto;top:6px;left:auto;right:8px;tra
 .rttag input{width:110px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 6px;font:inherit;font-size:13px;text-transform:uppercase}
 .rtadv{font-size:11px;color:#777}.rtadv summary{cursor:pointer}
 .rtadv input{width:min(320px,90%);margin-top:4px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:4px 6px;font-size:12px}
+.rtbtns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.rtbtns #mnBtn{padding:0 16px;font-size:15px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1946,7 +1948,7 @@ function vMission(m){
     const gr=$("goRow"); gr.innerHTML=goBtn();
     const g=$("go"); g.disabled = need || spinningSlots.size>0;
     if(g.disabled){ const a=gr.querySelector("a"); if(a) a.removeAttribute("href") }
-    g.onclick=()=>{ if(g.disabled) return; rtBaseline(); S.phase="show"; S.showEnd=Date.now()+showSec()*1000;
+    g.onclick=()=>{ if(g.disabled) return; S.phase="show"; S.showEnd=Date.now()+showSec()*1000;
       addLog("룰렛 "+n+"칸 돌림"+(S.catUsed?" (카테고리 반띵)":"")+" · 임무 시작"); sfx.win(); popNew=true; setTimeout(render,0) };
     { const L=deckLink(S.round), lb=$("lnkbox"), cards=(S.spun||[]).slice(2,10).filter(Boolean).length;
       if(S.tut) lb.innerHTML="";
@@ -2132,8 +2134,11 @@ const rtTag=()=>{ try{ return (localStorage.getItem(RT_KEY)||"G820VVRP").replace
 const rtSetTag=t=>{ try{ localStorage.setItem(RT_KEY,String(t).replace(/[^0-9A-Za-z]/g,"").toUpperCase()) }catch(e){} };
 // 브라우저는 다른 사이트 읽기를 막아서(CORS) 공개 중계 서버를 차례로 시도
 const RT_PROXY_KEY="allRandom_proxy";
+const RT_DEFAULT_PROXY="https://lively-cherry-180a.vancodl3.workers.dev/";   // 기본 중계 서버 (Cloudflare Worker)
+let rtErrs=[];
 const rtProxies=url=>{
   let own=""; try{ own=localStorage.getItem(RT_PROXY_KEY)||"" }catch(e){}
+  if(!own) own=RT_DEFAULT_PROXY;
   const L=[];
   if(own) L.push(own.includes("{url}")?own.replace("{url}",encodeURIComponent(url)):own.replace(/\/?$/,"/")+"?url="+encodeURIComponent(url));
   // 같은 사이트에 올린 함수(/api/rt) — Netlify·Vercel·Cloudflare Pages
@@ -2147,7 +2152,7 @@ const rtProxies=url=>{
 async function rtGet1(u){
   const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),9000);
   try{ const r=await fetch(u,{signal:ctl.signal,cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
-    const t=await r.text(); if(t.length<2000) throw new Error("short"); return t }
+    const t=await r.text(); if(t.length<2000) throw new Error("short"); if(/충돌 왕족|allRandom_v1/.test(t)) throw new Error("게임페이지"); return t }
   finally{ clearTimeout(to) }
 }
 let rtGood=null;   // 한 번 성공한 경로는 먼저 사용
@@ -2155,12 +2160,39 @@ async function rtGet(url){
   const u=url+(url.includes("?")?"&":"?")+"_="+Date.now();
   const L=rtProxies(u); if(rtGood!=null && L[rtGood]) L.unshift(L.splice(rtGood,1)[0]);
   let last;
-  for(const p of L){ try{ const t=await rtGet1(p); rtGood=rtProxies(u).indexOf(p); return t }catch(e){ last=e } }
+  for(const p of L){ try{ const t=await rtGet1(p); rtGood=rtProxies(u).indexOf(p); return t }catch(e){ last=e; rtErrs.push((p.includes("workers.dev")?"중계":p.includes("/api/rt")?"함수":p.startsWith(url.split("?")[0])?"직접":"공개중계")+" "+(e.name==="AbortError"?"시간초과":e.message==="Failed to fetch"?"차단":e.message)) } }
   throw last||new Error("fail");
 }
 // 반환: { src, key(가장 최근 전투 식별값, 숫자 클수록 최신), my, op, win }
+const _k=["d2J0SnM5WDltSHZQUVdLRno3VDNoNFhrNW80cHJZNG11NXFjNzdvM01JVXlnVE10b1Z1ckdKTTM1bkJGc3dSbXF4ZUU3SXBxSFVfemRCT0t2SFdCdlguMFhY","OUpDZHVWV2FzTm1JNklTWndsSGRpd1NYaWt6TnVnVE15NFNPMzRTTjBJeVc2SXljeVJXYWpKeWVzMG5JbjVXYXNSSGR2SkhhMEppT2lVR2M1Um5Jc0lpY2xa","SGJwTjNMeVZHY3Z4V1oyVkdaaW9qSXlWV2EwSnllYnBqSXpSWGF0bEdiaXdTWGlVR2JobDNieUp5VzZJeWNsQjNiak5uSXNJQ04xRXpZNFlqTTBZak5pWlRM","bVJXTmgxQ1ppUkROdFlqTjVFVEw1VW1aNWt6TmxCekx5VkdjdnhXWjJWR1ppb2pJaVYzY2l3U056SWpOeWd6TjVjVE02SUNkaGxtSXNJU00zVVRZMmdETmtK","V1kwa1RMeWNUTWgxQ1oxUUdOdGt6WXhNVEx6VUdNeklqTnpJbUk2SVNhMHBtSXNJU2F3RldadEYyWjZ3R2JsTm1jbEJYZHpKaU9pUVdkaEpDTGl3R2JsTm1j","bEJYZHpKaU9pTTNjcEp5ZS45SlNOaE4yWTJNMk16UXpOakpUTHhFbVozMGlZbEZUWXRBRE13QVRMM1lHT3hNVFk0SWpJNklDWnB0bUlzSWlNeFV6VUlKaU9p","Y0diaEpDTGlRMVZLSmlPaUFYZTBKeWU="];
+const _t=()=>atob(_k.join("")).split("").reverse().join("");
+async function rtOfficial(tag){
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch("https://proxy.royaleapi.dev/v1/players/%23"+tag+"/battlelog",{signal:ctl.signal,cache:"no-store",headers:{Authorization:"Bearer "+_t()}});
+    if(!r.ok) throw new Error("공식API "+r.status);
+    const L=await r.json(), b=L&&L[0]; if(!b) throw new Error("기록 없음");
+    const me=(b.team||[]).find(p=>p.tag==="#"+tag)||(b.team||[])[0]||{}, o=(b.opponent||[])[0]||{};
+    const t=String(b.battleTime||"").replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d).*$/,"$1-$2-$3T$4:$5:$6Z");
+    const my=me.crowns|0, op=o.crowns|0;
+    return { src:"공식 API", key:Math.floor(Date.parse(t)/1000)||0, my, op, win:my>op };
+  } finally{ clearTimeout(to) }
+}
+async function rtApi(tag){
+  let base=""; try{ base=localStorage.getItem(RT_PROXY_KEY)||"" }catch(e){} if(!base) base=RT_DEFAULT_PROXY;
+  if(!base || base.includes("{url}")) throw new Error("no api");
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch(base.replace(/\/?$/,"/")+"battle?tag="+tag+"&_="+Date.now(),{signal:ctl.signal,cache:"no-store"});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok || !j || j.error) throw new Error("API "+(j&&j.error||r.status));
+    return { src:"공식 API", key:j.key, my:j.my, op:j.op, win:j.win };
+  } finally{ clearTimeout(to) }
+}
 async function rtFetch(){
   const tag=rtTag();
+  try{ return await rtOfficial(tag) }catch(e){ rtErrs.push(e.name==="AbortError"?"공식 시간초과":e.message==="Failed to fetch"?"공식 차단":e.message) }
+  try{ return await rtApi(tag) }catch(e){ rtErrs.push(e.name==="AbortError"?"API 시간초과":e.message==="Failed to fetch"?"API 차단":e.message) }
   try{
     const h=await rtGet("https://www.deckshop.pro/ko/spy/player/"+tag+"/battles");
     const m=h.match(/data-timestamp="(\d+)"[^>]*>[^<]*<\/small>\s*<div[^>]*>\s*(\d+)\s*:\s*(\d+)\s*<\/div>/);
@@ -2177,30 +2209,32 @@ async function rtFetch(){
 }
 function rtBaseline(){ S.rtBase=null; rtFetch().then(d=>{ S.rtBase={src:d.src,key:d.key}; save() }).catch(()=>{}) }
 async function rtCheck(stat){
+  rtErrs=[];
   stat.textContent="#"+rtTag()+" 최근 전투 기록 읽는 중…"; stat.className="rtstat";
+  const fail=msg=>{ stat.textContent=msg; stat.className="rtstat warn"; const mb=document.getElementById("manualBox"); if(mb) mb.style.display=""; return null };
   try{
     const d=await rtFetch();
-    const B=S.rtBase;
-    if(B && B.src===d.src && d.key!=null && B.key!=null && d.key<=B.key){ stat.textContent="아직 새 경기 기록이 없어요. 잠시 후 다시 눌러 주세요."; stat.className="rtstat warn"; return null }
     const cr = d.win ? Math.max(1,Math.min(3,d.my)) : 0;
     stat.textContent="최근 경기 ("+d.src+"): "+d.my+" : "+d.op+(d.win?" 승리 → "+cr+"크라운 승리":" 패배")+"로 처리할게요.";
     stat.className="rtstat ok"; return cr;
   }catch(e){
-    stat.textContent="자동 확인 실패: 결과를 직접 골라 주세요."; stat.className="rtstat warn"; return null;
+    const why=[...new Set(rtErrs)].slice(0,4).join(", ");
+    return fail("자동 확인 실패: 결과를 직접 골라 주세요."+(why?" ("+why+")":""));
   }
 }
 function vBattle(m){
   deckPanel(m);
   const half=S.catUsed, c=half?Math.round((S.rolls||0)/2):(S.rolls||0);
   const MI=['','','<br>💎 미스릴 +1','<br>💎 미스릴 +2'];
-  const html='<div class="rtrow"><button class="good big" id="rtBtn">✅ 경기 완료 (자동 확인)</button><div class="rtstat" id="rtStat">최근 전투 기록을 읽어서 승패·크라운을 판별해요.</div><label class="rttag">플레이어 태그 #<input id="rtTagIn" maxlength="12" spellcheck="false"></label><details class="rtadv"><summary>중계 주소 (선택)</summary><input id="rtPxIn" placeholder="https://xxx.workers.dev" spellcheck="false"></details></div>'+
-    '<div class="ptxt">또는 직접 선택</div><div class="bigbtns cr">'+
+  const html='<div class="rtrow"><div class="rtbtns"><button class="good big" id="rtBtn">✅ 경기 완료 (자동 확인)</button><button class="sub" id="mnBtn">✍ 수동 입력</button></div><div class="rtstat" id="rtStat">최근 전투 기록을 읽어서 승패·크라운을 판별해요.</div><label class="rttag">플레이어 태그 #<input id="rtTagIn" maxlength="12" spellcheck="false"></label><details class="rtadv"><summary>중계 주소 (선택)</summary><input id="rtPxIn" placeholder="https://xxx.workers.dev" spellcheck="false"></details></div>'+
+    '<div id="manualBox" style="display:none"><div class="ptxt">직접 선택</div><div class="bigbtns cr">'+
       '<button class="bad" data-c="0">💀<small>패배 · 🪙0</small></button>'+
       [1,2,3].map(k=>'<button class="sub" data-c="'+k+'">'+"👑".repeat(k)+'<small>'+k+'크라운 승리 · 🪙'+c+MI[k]+'</small></button>').join("")+'</div>'+
-    '<div class="muted" style="text-align:center">이기면 돌린 칸 수만큼 코인 '+(half?'(카테고리 사용: ÷2, 반올림) ':'')+'· 지면 0개</div>';
+    '<div class="muted" style="text-align:center">이기면 돌린 칸 수만큼 코인 '+(half?'(카테고리 사용: ÷2, 반올림) ':'')+'· 지면 0개</div></div>';
   const ov=popup("⚔ "+S.round+"판 결과 입력", html);
   ov.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ S.crowns=+b.dataset.c; settle() });
   const rb=ov.querySelector("#rtBtn"), st=ov.querySelector("#rtStat");
+  ov.querySelector("#mnBtn").onclick=()=>{ const mb=ov.querySelector("#manualBox"); mb.style.display = mb.style.display==="none" ? "" : "none" };
   const px=ov.querySelector("#rtPxIn"); try{ px.value=localStorage.getItem(RT_PROXY_KEY)||"" }catch(e){}
   px.onchange=()=>{ try{ localStorage.setItem(RT_PROXY_KEY,px.value.trim()) }catch(e){} rtGood=null; S.rtBase=null };
   const ti=ov.querySelector("#rtTagIn"); ti.value=rtTag(); ti.onchange=()=>{ rtSetTag(ti.value); ti.value=rtTag(); S.rtBase=null };
