@@ -1,0 +1,15 @@
+충돌 왕족 전부 무작위 - 올리는 법
+
+이 폴더 통째로 아래 셋 중 한 곳에 올리면 됩니다.
+"경기 완료" 자동 확인은 같이 들어있는 작은 함수(/api/rt)가 DeckShop·RoyaleTrack을 대신 읽어서 동작합니다.
+
+[가장 쉬움] GitHub 저장소에 이 폴더 내용을 올린 뒤 연결
+ - Vercel:  vercel.com > Add New > Project > 저장소 선택 > Deploy (설정 그대로)
+ - Netlify: app.netlify.com > Add new site > Import from Git > 저장소 선택 > Deploy (설정 그대로)
+ - Cloudflare Pages: dash.cloudflare.com > Workers & Pages > Create > Pages > Connect to Git > 저장소 선택 > Deploy
+   (Build command 비움, Output directory 비움 또는 / )
+
+※ 웹에서 폴더를 끌어다 놓는 방식(드래그 업로드)은 함수가 안 올라가는 경우가 있어서 Git 연결을 추천합니다.
+
+확인: 올린 주소 뒤에 /api/rt?url=https://www.deckshop.pro/ko/spy/player/G820VVRP/battles
+ 를 붙여 열었을 때 DeckShop 페이지 글자가 잔뜩 나오면 성공.
