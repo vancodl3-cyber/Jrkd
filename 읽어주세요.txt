@@ -1,0 +1,12 @@
+[방법 A] Cloudflare Pages (파일 2개, 폴더 없음)
+ 1. dash.cloudflare.com > Workers & Pages > Create > Pages > Upload assets (직접 업로드)
+ 2. index.html 과 _worker.js 두 파일을 올리고 Deploy
+ 3. 확인: 주소 뒤에 /api/rt?url=https://www.deckshop.pro/ko/spy/player/G820VVRP/battles
+    붙여서 열었을 때 글자가 잔뜩 나오면 성공. 끝. (게임이 알아서 씀)
+
+[방법 B] 게임은 아무 데나 (index.html 하나만)
+ 1. index.html 을 원하는 곳에 올림
+ 2. dash.cloudflare.com > Workers & Pages > Create > Worker > 이름 정하고 Deploy
+    > Edit code > 중계서버_단독.js 내용 전부 붙여넣기 > Deploy
+ 3. 나온 주소(https://이름.계정.workers.dev)를
+    게임 결과 입력창 > "중계 주소 (선택)" 칸에 입력 (브라우저마다 한 번)
