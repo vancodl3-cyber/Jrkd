@@ -1404,6 +1404,33 @@ html body .adov .adscene.hair .adcnt{bottom:auto;top:6px;left:auto;right:8px;tra
 .rtadv input{width:min(320px,90%);margin-top:4px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:4px 6px;font-size:12px}
 .rtbtns{display:grid;grid-template-columns:1fr auto;gap:8px}
 .rtbtns #mnBtn{padding:0 16px;font-size:15px;white-space:nowrap}
+/* 슈퍼챗 팝업 */
+.scpop{text-align:center;background:repeating-linear-gradient(45deg,#ffe600 0 16px,#ff2a00 16px 32px)!important;border:5px solid #fff!important;box-shadow:0 0 0 5px #f00,0 20px 60px rgba(0,0,0,.6)!important;transform:rotate(-2deg);font-family:"CN","RC",sans-serif}
+.scpop .dontag{background:#000;color:#ff0;display:inline-block;padding:2px 10px;font-size:15px}
+.scpop .donamt{font-family:"RC",sans-serif;font-size:clamp(40px,9vw,68px);color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #00f;line-height:1.15}
+.scpop .donname{background:#fff;color:#d00;font-size:20px;padding:2px 10px;display:inline-block;margin:4px 0}
+.scpop .scmsg{background:#000;color:#fff;font-size:17px;padding:5px 12px;margin:8px 0 12px}
+.scpop #scGo{font-size:22px;padding:12px 30px}
+.scinfo .scrule{font-size:19px;line-height:1.55;margin:10px 0 6px;color:#111}
+.scinfo .scrule b{color:#d00}
+.scinfo .sclimit{display:inline-block;font-family:"RC",sans-serif;font-size:clamp(28px,6vw,40px);color:#ff0;background:#d00;border:4px solid #000;padding:4px 18px;transform:rotate(-3deg);animation:skPulse .7s infinite;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
+.scinfo .sclimit em{font-style:normal;color:#fff;font-size:1.25em}
+.scinfo .scamt{display:inline-block;font-family:"RC",sans-serif;font-size:clamp(26px,5.5vw,36px);color:#fff;background:#00a650;border:4px solid #000;padding:4px 16px;transform:rotate(2deg);margin:10px 0 4px;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;animation:skPulse .8s infinite}
+.scinfo .scamt em{font-style:normal;color:#ff0;font-size:1.2em}
+.scinfo .scnote{font-size:14px;color:#000;background:#ff0;border:2px solid #000;display:inline-block;padding:2px 10px;margin:10px 0 12px;font-weight:700}
+.scinfo .scrule.big{font-size:clamp(19px,4.2vw,24px);font-weight:800;line-height:1.45;margin:12px 0 4px}
+.scinfo .sclimit{white-space:nowrap;font-size:clamp(24px,5vw,34px)}
+.scinfo .scrule,.scinfo .scnote{word-break:keep-all}
+.scman{margin-left:auto;font-size:13px;padding:5px 10px;border-radius:8px}
+.scman b{color:#ffd34d;margin-left:2px}
+.scman:disabled{opacity:.4}
+#scMY,#scMN{flex:0 0 130px!important;width:130px!important;font-size:20px;padding:10px 0}
+.scpop .sccd{font-size:15px;color:#333;margin-top:4px;cursor:pointer}.scpop .sccd b{color:#d00;font-size:20px}
+/* 글씨 겹침 수정: 작은 글씨의 두꺼운 외곽선(2px) → 얇게(1px), 밝은 팝업 안 설명 글씨는 외곽선 없음 */
+html:root{--olx:-1px -1px 0 #12082a,1px -1px 0 #12082a,1px 1px 0 #12082a,-1px 1px 0 #12082a,0 2px 0 #12082a}
+html body div.pop .muted,html body .muted.muted{text-shadow:none!important;-webkit-text-stroke:0!important}
+html body div.pop.arpop .muted{color:#666!important}
+html body div.pop:not(.arpop) .muted,html body .modal .muted{color:#aaa!important}
 </style>
 </head>
 <body>
@@ -1780,10 +1807,11 @@ function startGame(){
     '<div style="font-size:17px;line-height:1.8;margin:12px 0">하지만...<br><br>800만원 미션의 룰렛당 10만원이 아닌<br><b>룰렛당 1코인</b>이 주어집니다.<br><br>그 코인으로 뭘 하는지는..<br><b>10판이 끝나고 확인하시죠</b> 🤫</div>'+
     '<div class="row"><button class="good big" id="introOk" style="width:100%">알겠습니다 좋아</button></div></div>';
   document.body.appendChild(ov);
-  ov.querySelector("#introOk").onclick=()=>{ ov.remove(); startGame2() };
+  ov.querySelector("#introOk").onclick=()=>{ ov.remove(); if(YT_HANDLE) scInfo(()=>{ scFirst=true; startGame2() }); else startGame2() };
 }
+let scFirst=false;   // 게임 시작 때 슈퍼챗 공지를 이미 보여 줬으면 1판 첫 룰렛 때는 생략
 function startGame2(){
-  emuCheck(mode=>{ wheelRot=0; newRun(); S.mode=mode; addLog(mode==="auto"?"자동적 연결 형식":"손으로 하는 형식"); prevCoins=null; popNew=true; started=true; render(); giveRerolls() });
+  emuCheck(mode=>{ wheelRot=0; newRun(); S.mode=mode; if(scFirst){ S.scInfoR=1; scFirst=false } addLog(mode==="auto"?"자동적 연결 형식":"손으로 하는 형식"); prevCoins=null; popNew=true; started=true; render(); giveRerolls() });
 }
 function tutFinish(){
   if(S.tutDone) return; S.tutDone=true;
@@ -1925,7 +1953,7 @@ function vMission(m){
   const fast=!!S.noAnim;
   const p=panel(m,
     '<div class="arbar"><label class="chk"><input type="checkbox" id="noAnim"'+(fast?' checked':'')+'> 룰렛 움직임 끄다</label>'+
-    '<span class="rr" id="rrInfo"></span></div>'+
+    '<span class="rr" id="rrInfo"></span><button class="sub scman" id="scMan" title="단축키 F9">💸 슈챗 수동 <b id="scManN"></b></button></div>'+
     '<div class="board">'+
       '<div class="brow two">'+cellHTML(0)+cellHTML(1)+'</div>'+
       '<div class="brow">'+[2,3,4,5].map(cellHTML).join("")+'</div>'+
@@ -1998,7 +2026,121 @@ function vMission(m){
   $("noAnim").onchange=e=>{ S.noAnim=e.target.checked; save(); render() };
   $("rrBtn").onclick=()=>askReroll();
   upd();
+  vMission.api={ spinCell, upd, alive:()=>document.body.contains(p) };
+  $("scMan").onclick=scManAsk;
+  scTick();
 }
+// ===== 유튜브 슈퍼챗 리롤 =====
+// 1,000원 슈퍼챗만 인정 · 이번 판 룰렛 1칸이라도 돌린 뒤 ~ 임무 시작 전까지만 수집 · 판당 최대 5번
+// 슈퍼챗은 Cloudflare Worker(/yt/...)로 유튜브 채팅에서 읽음 · 슈퍼챗마다 "룰렛 돌리다" 팝업 → 닫히면 돌린 칸 중 1칸 강제 리롤 (고정 카드 없으면 빈 칸 1장 강제)
+const YT_HANDLE="@jangsin";   // 임시 (원래 @PongTV)   // 채널 @아이디
+const SC_MAX=5, SC_AMT=1000, SC_ANY=true;   // SC_ANY=true: 금액 상관없이 전부 인정 (임시)
+let scQ=[], scPop=false;
+const scOpen=()=>S && S.phase==="mission" && (S.rolls||0)>=1 && (S.scRound!==S.round || (S.scN||0)<SC_MAX);
+function scTick(){   // 수집 구간 시작 시각 기록
+  if(!S || S.phase!=="mission"){ scQ=[]; return }   // 임무 시작하면 남은 대기열 버림 (다음 판으로 안 넘어감)
+  if(S.scRound!==S.round){ S.scRound=S.round; S.scN=0; S.scFrom=null; scQ=[] }
+  if((S.rolls||0)>=1 && !S.scFrom){ S.scFrom=Date.now(); save() }   // 공지는 게임 시작 때 한 번만
+  scShow();
+}
+// 수동 조작: 슈퍼챗 자동 인식이 안 될 때 스트리머가 직접 1건 넣기 (버튼 또는 F9)
+function scManual(){
+  if(!scOpen()){ toast("룰렛 1칸 이상 돌린 뒤 · 임무 시작 전에만 되다"); return }
+  if((S.scN||0)+scQ.length>=SC_MAX){ toast("이번 판 선착순 "+SC_MAX+"명 다 찼다 하다"); return }
+  scQ.push({name:"",amt:SC_AMT,at:Date.now()}); scShow(); scManUi();
+}
+function scManAsk(){   // 수동 버튼 → 확인 팝업 먼저
+  if(document.getElementById("scMY")) return;
+  if(!scOpen()){ toast("룰렛 1칸 이상 돌린 뒤 · 임무 시작 전에만 되다"); return }
+  const ov=document.createElement("div"); ov.className="ov in"; ov.style.zIndex=1260;
+  ov.innerHTML='<div class="pop in arpop" style="max-width:440px;text-align:center"><div class="ptitle">💸 슈퍼챗 수동 리롤</div>'+
+    '<div style="font-size:17px;line-height:1.6;margin:12px 0 16px">시스템 오류로 슈퍼챗 리롤이<br><b>정상 작동하지 않았나요?</b></div>'+
+    '<div class="row" style="justify-content:center"><button class="good" id="scMY">Y</button><button class="sub" id="scMN">N</button></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#scMY").onclick=()=>{ ov.remove(); scManual() };
+  ov.querySelector("#scMN").onclick=()=>ov.remove();
+}
+function scManUi(){ const b=document.getElementById("scMan"); if(!b) return;
+  const n=(S.scRound===S.round?(S.scN||0):0)+scQ.length;
+  b.disabled=!scOpen()||n>=SC_MAX; const c=document.getElementById("scManN"); if(c) c.textContent=n+"/"+SC_MAX }
+addEventListener("keydown",e=>{ if(e.key==="F9"){ e.preventDefault(); scManAsk() } });
+function scInfo(after){   // 작동 시작 안내 팝업 (after 있으면 게임 시작 때: 게임 설명 팝업 다음)
+  if(!after){ if(S.scInfoR===S.round) return; S.scInfoR=S.round; save() }
+  const ov=document.createElement("div"); ov.className="ov in scov"; ov.style.zIndex=1240;
+  ov.innerHTML='<div class="pop in arpop scpop scinfo" style="max-width:460px"><div class="dontag">超级聊天 슈퍼챗 리롤 작동 하다!!</div>'+
+    '<div class="scrule big">시청자 여러분!<br><b>'+(SC_ANY?'슈퍼챗':'1000원')+'</b>으로 룰렛을 <b>씹창낼</b>수도, <b>살릴</b>수도 있습니다!</div>'+
+    (SC_ANY?'<div class="scamt">💸 <em>모든 금액</em> 인정!!</div><br>':'<div class="scamt">💸 딱 <em>1,000원</em>만 인정!!</div><br>')+
+    '<div class="sclimit">매 라운드당 선착순 <em>5명</em>!</div>'+
+    (SC_ANY?'<div class="scnote">슈퍼챗 1개 = 1칸 강제 리롤 · 6번째부터 무시</div>':'<div class="scnote">2,000원 · 5,000원 · 10,000원 다 안 되다!! 오직 1,000원 · 6번째부터 무시</div>')+
+    '<div class="row" style="justify-content:center"><button class="good big" id="scOk">알겠다</button></div></div>';
+  document.body.appendChild(ov); try{ sfx.win() }catch(e){}
+  let shut=false; const close=()=>{ if(shut) return; shut=true; ov.remove(); if(after) after(); else scShow() };
+  ov.querySelector("#scOk").onclick=close; if(!after) setTimeout(()=>{ if(ov.isConnected) close() },6000);
+}
+const scAmtTxt=d=>d.raw || ((d.amt||SC_AMT).toLocaleString()+"원");
+function scRecv(d){   // d = {name, amt, at}
+  if(!scOpen() || (!SC_ANY && d.amt!==SC_AMT)) return;
+  if(S.scFrom && d.at && d.at<S.scFrom) return;
+  if((S.scN||0)+scQ.length>=SC_MAX) return;
+  scQ.push(d); scShow();
+}
+function scShow(){
+  if(scPop || !scQ.length || !scOpen() || spinningSlots.size) return;
+  const A=vMission.api; if(!A||!A.alive()) return;
+  const d=scQ.shift(); scPop=true;
+  const ov=document.createElement("div"); ov.className="ov in scov"; ov.style.zIndex=1250;
+  ov.innerHTML='<div class="pop in arpop scpop" style="max-width:440px"><div class="dontag">超级聊天 슈퍼챗 감지 하다!!</div><div class="donamt">💸 '+esc(scAmtTxt(d))+'</div><div class="donname"></div>'+
+    '<div class="scmsg">룰렛 돌리다! 돌린 칸 중 1칸 강제 리롤 ('+((S.scN||0)+1)+' / '+SC_MAX+')</div><div class="sccd" id="scGo">잠시 후 자동으로 돌리다… <b>3</b></div></div>';
+  ov.querySelector(".donname").textContent=(d.name?d.name+"님 ":"")+"감사 합니다 하다";
+  document.body.appendChild(ov); try{ sfx.win() }catch(e){}
+  // 팝업이 닫히면 자동으로 리롤 (3초 뒤 자동으로 닫힘, 눌러도 바로 닫힘)
+  let left=3, done=false; const cd=ov.querySelector("#scGo b");
+  const close=()=>{ if(done) return; done=true; clearInterval(iv); ov.remove(); scPop=false; scDo(d) };
+  const iv=setInterval(()=>{ left--; if(left<=0) close(); else cd.textContent=left },1000);
+  ov.onclick=close;
+}
+function scDo(d){   // 이미 돌린 칸(게임 모드 · 타워 · 카드) 중 랜덤 1칸 강제 리롤
+  const A=vMission.api; if(!A||!A.alive()) return;
+  S.scN=(S.scN||0)+1;
+  const spun=[]; for(let k=0;k<CELLN;k++) if(S.spun[k]) spun.push(k);
+  const k = spun.length ? spun[Math.floor(Math.random()*spun.length)] : null;
+  const nm = k==null ? "-" : k===0 ? "게임 모드" : k===1 ? "타워 유닛" : "카드 "+String(k-1).padStart(2,"0");
+  try{ addLog("💸 "+(d.name?d.name+" ":"")+scAmtTxt(d)+" 슈퍼챗 · "+nm+" 강제 리롤") }catch(e){}
+  if(k==null){ save(); scShow(); return }
+  S.spun[k]=false; if(k===0) S.gmode=null; else if(k===1) S.tower=null; else S.dk[k-2]=null;
+  save(); sfx.spin(); A.spinCell(k);
+  const w=setInterval(()=>{ if(!spinningSlots.size){ clearInterval(w); scShow() } },200);
+}
+// 유튜브 라이브 채팅 (Cloudflare Worker 경유, 키 없음) — 수집 구간일 때만 읽음
+let yt={st:null, busy:false, next:0, findAt:0, seen:new Set()};
+// 중계 서버 후보: jrkd → lively-cherry (먼저 응답하는 곳 기억)
+const YT_BASES=()=>[RT_DEFAULT_PROXY,"https://lively-cherry-180a.vancodl3.workers.dev/"];
+let ytBase=null;
+async function ytW(path){
+  const B=YT_BASES(); const L=ytBase?[ytBase].concat(B.filter(x=>x!==ytBase)):B; let last;
+  for(const base0 of L){ const base=base0.replace(/\/?$/,"/");
+    try{ const r=await fetch(base+path+(path.includes("?")?"&":"?")+"_="+Date.now(),{cache:"no-store"});
+      const j=await r.json().catch(()=>null); if(!j) throw new Error("중계 코드 없음 "+r.status);
+      ytBase=base0; if(j.error) throw Object.assign(new Error(j.error),{fatal:true}); return j;
+    }catch(e){ last=e; if(e.fatal) throw e } }
+  throw last||new Error("중계 실패");
+}
+async function ytLoop(){
+  if(yt.busy || !YT_HANDLE || !scOpen() || Date.now()<yt.next) return;
+  yt.busy=true;
+  try{
+    if(!yt.st){ if(Date.now()<yt.findAt) return; yt.findAt=Date.now()+30000; yt.st=await ytW("yt/start?handle="+encodeURIComponent(YT_HANDLE)) }
+    const j=await ytW("yt/poll?cont="+encodeURIComponent(yt.st.cont)+"&k="+encodeURIComponent(yt.st.k)+"&v="+encodeURIComponent(yt.st.v||""));
+    yt.st.cont=j.cont; yt.next=Date.now()+Math.max(2000,j.wait||3000);
+    for(const m of j.items||[]){
+      if(yt.seen.has(m.id)) continue; yt.seen.add(m.id);
+      if(m.cur!=="KRW" && !SC_ANY) continue;
+      scRecv({ name:m.name||"", amt:Math.round(m.amt), raw:m.cur==="KRW"?"":(m.raw||""), at:m.at||0 });
+    }
+  }catch(e){ yt.next=Date.now()+15000; yt.st=null }
+  finally{ yt.busy=false }
+}
+setInterval(()=>{ try{ scTick(); ytLoop(); scManUi() }catch(e){} },500);
 function askReroll(){
   const ov=document.createElement("div"); ov.className="ov in"; ov.style.zIndex=1200;
   ov.innerHTML='<div class="pop in arpop" style="max-width:460px"><div class="ptitle">🎟 리롤권 쓰기 하겠습니까?</div>'+
@@ -2134,7 +2276,7 @@ const rtTag=()=>{ try{ return (localStorage.getItem(RT_KEY)||"G820VVRP").replace
 const rtSetTag=t=>{ try{ localStorage.setItem(RT_KEY,String(t).replace(/[^0-9A-Za-z]/g,"").toUpperCase()) }catch(e){} };
 // 브라우저는 다른 사이트 읽기를 막아서(CORS) 공개 중계 서버를 차례로 시도
 const RT_PROXY_KEY="allRandom_proxy";
-const RT_DEFAULT_PROXY="https://lively-cherry-180a.vancodl3.workers.dev/";   // 기본 중계 서버 (Cloudflare Worker)
+const RT_DEFAULT_PROXY="https://jrkd.vancodl3.workers.dev/";   // 기본 중계 서버 (Cloudflare Worker)
 let rtErrs=[];
 const rtProxies=url=>{
   let own=""; try{ own=localStorage.getItem(RT_PROXY_KEY)||"" }catch(e){}
@@ -2563,7 +2705,7 @@ function showHome(hasSave){
 const loaded=load(); if(!loaded) newRun();
 render();
 showHome(loaded && (S.results.length>0 || S.phase!=="mission" || !!S.shown));
-window.RF={get S(){return S}};
+window.RF={get S(){return S}, sc:(name,amt)=>scRecv({name,amt:amt||1000,at:Date.now()})};
 // 한 화면 맞춤: 글자·버튼은 그대로 두고 카드·룰렛·지폐 그림만 줄여서 스크롤 없이 모두 보이게
 function fitStage(){
   const st=document.querySelector(".stage"), m=$("main"); if(!st||!m) return;
